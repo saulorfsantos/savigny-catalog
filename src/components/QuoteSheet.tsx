@@ -18,16 +18,7 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-
-/* ─── Diretório de vendedores ───
-   Edite os números abaixo para rotear o WhatsApp corretamente.
-   Formato internacional sem "+", ex: 5511999999999              */
-const SELLER_DIRECTORY: Record<string, { name: string; phone: string }> = {
-  "sem-vendedor": { name: "",      phone: "5511999990000" }, // número padrão
-  saulo:          { name: "Saulo", phone: "5511999991111" },
-  sara:           { name: "Sara",  phone: "5511999992222" },
-  outro:          { name: "",      phone: "5511999990000" }, // número padrão
-};
+import { CENTRAL_WHATSAPP, SELLER_OPTIONS, getSellerGreeting } from "@/lib/sellers";
 
 const QuoteSheet = () => {
   const { items, updateQuantity, removeItem, totalItems } = useCart();
@@ -40,20 +31,20 @@ const QuoteSheet = () => {
   const handleSend = () => {
     if (!isValid) return;
 
-    const sellerInfo = SELLER_DIRECTORY[seller] ?? SELLER_DIRECTORY["sem-vendedor"];
-
-    const greeting = sellerInfo.name
-      ? `Olá, ${sellerInfo.name}! 👋`
-      : "Olá! 👋";
+    const greeting = getSellerGreeting(seller);
 
     const itemsList = items
-      .map((item) => `📦 ${item.quantity} x ${item.name}`)
+      .map((item) => {
+        const unit = item.detail?.trim();
+        const label = unit ? `${item.name} (${unit})` : item.name;
+        return `📦 ${item.quantity} x ${label}`;
+      })
       .join("\n");
 
     const message = `${greeting} Aqui é ${name.trim()} da empresa ${company.trim()}. Gostaria de receber o orçamento para estes itens:\n\n${itemsList}\n\nAguardo o retorno com valores e disponibilidade.`;
 
     const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/${sellerInfo.phone}?text=${encoded}`, "_blank");
+    window.open(`https://wa.me/${CENTRAL_WHATSAPP}?text=${encoded}`, "_blank");
   };
 
   return (
@@ -172,10 +163,11 @@ const QuoteSheet = () => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="sem-vendedor">Sem vendedor</SelectItem>
-              <SelectItem value="saulo">Saulo</SelectItem>
-              <SelectItem value="sara">Sara</SelectItem>
-              <SelectItem value="outro">Outro</SelectItem>
+              {SELLER_OPTIONS.map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {option.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
