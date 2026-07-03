@@ -18,7 +18,7 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { CENTRAL_WHATSAPP, SELLER_OPTIONS, getSellerGreeting } from "@/lib/sellers";
+import { SELLER_OPTIONS, getSellerGreeting, buildWhatsAppUrl } from "@/lib/sellers";
 
 const QuoteSheet = () => {
   const { items, updateQuantity, removeItem, totalItems } = useCart();
@@ -37,14 +37,18 @@ const QuoteSheet = () => {
       .map((item) => {
         const unit = item.detail?.trim();
         const label = unit ? `${item.name} (${unit})` : item.name;
-        return `📦 ${item.quantity} x ${label}`;
+        return `- ${item.quantity} x ${label}`;
       })
       .join("\n");
 
     const message = `${greeting} Aqui é ${name.trim()} da empresa ${company.trim()}. Gostaria de receber o orçamento para estes itens:\n\n${itemsList}\n\nAguardo o retorno com valores e disponibilidade.`;
 
-    const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/${CENTRAL_WHATSAPP}?text=${encoded}`, "_blank");
+    const { url, isMobile } = buildWhatsAppUrl(message);
+    if (isMobile) {
+      window.location.href = url;
+    } else {
+      window.open(url, "_blank");
+    }
   };
 
   return (
